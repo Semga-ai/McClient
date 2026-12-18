@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "mcclient",
+  "version": "${version}",
+  "name": "McClient",
+  "description": "None",
+  "authors": ["__Uki_"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/mcclient/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-datagen": [
+      "McClientDataGenerator"
+    ],
+    "client": [
+      "McClient"
+    ],
+    "main": [
+      "McClient"
+    ]
+  },
+  "mixins": [
+    "mcclient.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": ">=${kotlin_loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
