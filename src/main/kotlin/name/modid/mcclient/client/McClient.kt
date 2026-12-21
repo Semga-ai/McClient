@@ -47,6 +47,9 @@ class McClient : ClientModInitializer {
 
 
     private var messageScreenLayoutId: Int? = null
+    private var messageInterLayoutId: Int? = null
+    private var primaryMessageLayoutId: Int? = null
+
     private var interactionScreenLayoutId: Int? = null
     private var dialogsScreenLayoutId: Int? = null
 
@@ -76,9 +79,38 @@ class McClient : ClientModInitializer {
                         WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
             }
 
+            val primaryLayout = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.RIGHT or Gravity.BOTTOM
+                id = View.generateViewId()
+                dividerDrawable = ShapeDrawable().apply {
+                    setSize(0, dp(8f))
+                }
+                setPadding(0,0,dp(10f),dp(10f))
+                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+            }
+
+            primaryLayout.layoutTransition = LayoutTransition().apply {
+                setDuration(400L)
+                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
+                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
+                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.BOUNCE)
+            }
+
+
+            UIManager.getInstance().decorView.addView(primaryLayout, params)
+
+            primaryMessageLayoutId = primaryLayout.id
+
+
+
+            //
+            //  Message screen layout
+            //
+
             val messageLayout = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                gravity = Gravity.RIGHT or Gravity.BOTTOM
+//                gravity = Gravity.RIGHT or Gravity.BOTTOM
                 id = View.generateViewId()
                 dividerDrawable = ShapeDrawable().apply {
                     setSize(0, dp(8f))
@@ -94,13 +126,41 @@ class McClient : ClientModInitializer {
             }
 
 
+            primaryLayout.addView(messageLayout)
+
+
 
             messageScreenLayoutId = messageLayout.id
+
+            //
+            //  Interaction message screen layout
+            //
+
+
+            val messageInterLayout = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+//                gravity = Gravity.RIGHT or Gravity.BOTTOM
+                id = View.generateViewId()
+                dividerDrawable = ShapeDrawable().apply {
+                    setSize(0, dp(8f))
+                }
+                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+            }
+
+            messageInterLayout.layoutTransition = LayoutTransition().apply {
+                setDuration(100L)
+                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
+                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
+                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.BOUNCE)
+            }
+
+
+            primaryLayout.addView(messageInterLayout)
+            messageInterLayoutId = messageInterLayout.id
+
+
             isInit = true
 
-
-
-            UIManager.getInstance().decorView.addView(messageLayout, params)
         }
     }
 
@@ -111,10 +171,6 @@ class McClient : ClientModInitializer {
 
 
     override fun onInitializeClient() {
-
-        //
-        //  Packet payload registry
-        //
         PayloadTypeRegistry.clientboundPlay().register(ShowMessagePayload.TYPE, ShowMessagePayload.CODEC)
         PayloadTypeRegistry.clientboundPlay().register(InteractPayload.TYPE, InteractPayload.CODEC)
 
@@ -123,7 +179,7 @@ class McClient : ClientModInitializer {
 
 
         //
-        //  Client hello packet send
+        //  Client hello packet sent
         //
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
             ClientPlayNetworking.send(ClientHelloPayload(version))
@@ -143,26 +199,25 @@ class McClient : ClientModInitializer {
             }
 
             Core.executeOnUiThread {
-
-                //
-                //  Add message primitive to layout
-                //
-                messageScreenLayoutId?.run {
-                    UIManager.getInstance().decorView.findViewById<LinearLayout>(messageScreenLayoutId!!)?.addView(
-                        MessageScreen(
-                            payload.maxWidth,
-                            payload.minHeight,
-                            context,
-                            payload.name,
-                            payload.description,
-                            payload.name_size,
-                            payload.description_size
+                primaryMessageLayoutId?.run {
+                    messageScreenLayoutId?.run {
+                        UIManager.getInstance().decorView.findViewById<LinearLayout>(primaryMessageLayoutId!!)?.findViewById<LinearLayout>(messageScreenLayoutId!!)?.addView(
+                            MessageScreen(
+                                payload.maxWidth,
+                                payload.minHeight,
+                                context,
+                                payload.name,
+                                payload.description,
+                                payload.name_size,
+                                payload.description_size,
+                                payload.is_has_response
+                            )
                         )
-                    )
-                    return@executeOnUiThread
+                        return@executeOnUiThread
+                    }
                 }
 
-                LogManager.getLogger().log(Level.ERROR, "Show message payload has been received, but primary screen layout does not initial!")
+                LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but primary screen layout does not initial!")
 
             }
         }

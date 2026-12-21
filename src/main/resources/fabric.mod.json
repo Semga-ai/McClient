@@ -11,13 +11,13 @@
   "environment": "client",
   "entrypoints": {
     "fabric-datagen": [
-      "McClientDataGenerator"
+      "name.modid.mcclient.client.McClientDataGenerator"
     ],
     "client": [
-      "McClient"
+      "name.modid.mcclient.client.McClient"
     ],
     "main": [
-      "McClient"
+      "name.modid.mcclient.McClient"
     ]
   },
   "mixins": [

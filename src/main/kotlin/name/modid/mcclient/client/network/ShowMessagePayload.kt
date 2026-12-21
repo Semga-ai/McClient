@@ -13,7 +13,8 @@ data class ShowMessagePayload(
     val minHeight: Float,
     val maxWidth: Float,
     val name: String,
-    val description: String
+    val description: String,
+    val is_has_response: Boolean
 ): CustomPacketPayload {
     companion object {
         @JvmField
@@ -26,6 +27,7 @@ data class ShowMessagePayload(
             ByteBufCodecs.FLOAT, ShowMessagePayload::maxWidth,
             ByteBufCodecs.STRING_UTF8, ShowMessagePayload::name,
             ByteBufCodecs.STRING_UTF8, ShowMessagePayload::description,
+            ByteBufCodecs.BOOL, ShowMessagePayload::is_has_response,
             ::ShowMessagePayload
         )
     }
