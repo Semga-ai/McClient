@@ -10,7 +10,6 @@ import icyllis.modernui.text.TextUtils
 import icyllis.modernui.util.ColorStateList
 import icyllis.modernui.view.Gravity
 import icyllis.modernui.view.ViewGroup
-import icyllis.modernui.widget.FrameLayout
 import icyllis.modernui.widget.LinearLayout
 import icyllis.modernui.widget.TextView
 import icyllis.modernui.widget.ProgressBar
@@ -43,10 +42,13 @@ class MessageScreen(minWidth: Float,
 
 
 
+
+
         var params = LayoutParams(
             LayoutParams.WRAP_CONTENT,
             LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.START or Gravity.TOP
+            setMargins(dp(15f), dp(5f), dp(15f), dp(5f))
         }
 
         if (name.isNotEmpty()) {
@@ -61,7 +63,6 @@ class MessageScreen(minWidth: Float,
                 setSingleLine(true)
                 gravity = Gravity.START
                 generateViewId()
-                setPadding(dp(15f), dp(5f), dp(15f), dp(5f))
             }
 
             this.addView(foo, params)
@@ -78,7 +79,6 @@ class MessageScreen(minWidth: Float,
                 gravity = Gravity.START
                 setTextColor(Color.GRAY)
                 maxWidth = dp(minWidth)
-                setPadding(dp(15f), dp(5f), dp(15f), dp(5f))
             }
 
             this.addView(bar, params)
@@ -96,13 +96,10 @@ class MessageScreen(minWidth: Float,
                 Gravity.START, ClipDrawable.HORIZONTAL)
             val quux = ProgressBar(context, null, progressBarStyleHorizontal)
             quux.apply {
-                max = 9990
-                progress = 9990
                 progressDrawable = shape
-                setPadding(dp(15f), dp(5f), dp(15f), dp(5f))
+                max = 9990
+                progress = 5000
             }
-
-
 
 
             ValueAnimator.ofArgb(0xCC00FF10.toInt(), 0xCCFF0000.toInt()).apply {
@@ -115,7 +112,7 @@ class MessageScreen(minWidth: Float,
             ValueAnimator.ofInt(9990, 0).apply {
                 duration = 9990
                 addUpdateListener {
-                    quux.setProgress(it.animatedValue as Int, true)
+                    quux.setProgress(it.animatedValue as Int)
                 }
             }.start()
 
@@ -126,45 +123,47 @@ class MessageScreen(minWidth: Float,
 
 
 
-            val quuz = LinearLayout(context)
-            quuz.apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP
-                setPadding(dp(15f), dp(5f), dp(15f), dp(5f))
-            }
-            this.addView(quuz, LayoutParams(minWidth.toInt(), LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.START or Gravity.TOP
-            })
+//            val quuz = LinearLayout(context)
+//            quuz.apply {
+//                orientation = LinearLayout.HORIZONTAL
+//                gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP
+//                setPadding(0, dp(5f), 0, dp(5f))
+//            }
+//            this.addView(quuz, LayoutParams(minWidth.toInt(), LayoutParams.WRAP_CONTENT).apply {
+//                gravity = Gravity.START or Gravity.TOP
+//            })
 
 
-            val foo = TextView(context).apply {
-                background = ShapeDrawable().apply {
-                    alpha = 0.8f
-                    color = ColorStateList.valueOf(Color.GREEN)
-                    cornerRadius = dp(50f).toFloat()
-                }
-                maxWidth = dp(minWidth / 2)
-                textSize = sp(20f).toFloat()
-                text = "C"
-            }
-            quuz.addView(foo, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.START
-            })
-
-
-            val bar = TextView(context).apply {
-                background = ShapeDrawable().apply {
-                    alpha = 0.8f
-                    color = ColorStateList.valueOf(Color.RED)
-                    cornerRadius = dp(50f).toFloat()
-                }
-                maxWidth = dp(minWidth / 2)
-                textSize = sp(20f).toFloat()
-                text = "X"
-            }
-            quuz.addView(bar, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-                gravity = Gravity.START
-            })
+//            val foo = TextView(context).apply {
+//                background = ShapeDrawable().apply {
+//                    alpha = 0.8f
+//                    color = ColorStateList.valueOf(Color.GREEN)
+//                    cornerRadius = dp(30f).toFloat()
+//                }
+//                maxWidth = dp(minWidth / 2)
+//                textSize = sp(10f).toFloat()
+//                text = ""
+//                setPadding(0, dp(5f), 0, dp(5f))
+//            }
+//            quuz.addView(foo, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+//                gravity = Gravity.CENTER_HORIZONTAL
+//            })
+//
+//
+//            val bar = TextView(context).apply {
+//                background = ShapeDrawable().apply {
+//                    alpha = 0.8f
+//                    color = ColorStateList.valueOf(Color.RED)
+//                    cornerRadius = dp(50f).toFloat()
+//                }
+//                maxWidth = dp(minWidth / 2)
+//                textSize = sp(10f).toFloat()
+//                text = ""
+//                setPadding(0, dp(5f), 0, dp(5f))
+//            }
+//            quuz.addView(bar, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+//                gravity = Gravity.CENTER_HORIZONTAL
+//            })
         }
 
         postDelayed({

@@ -86,21 +86,48 @@ class McClient : ClientModInitializer {
                 dividerDrawable = ShapeDrawable().apply {
                     setSize(0, dp(8f))
                 }
-                setPadding(0,0,dp(10f),dp(10f))
                 showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
             }
 
             primaryLayout.layoutTransition = LayoutTransition().apply {
-                setDuration(400L)
+                setDuration(500L)
                 enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
                 enableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.BOUNCE)
+                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.LINEAR)
             }
 
 
             UIManager.getInstance().decorView.addView(primaryLayout, params)
 
             primaryMessageLayoutId = primaryLayout.id
+
+
+            //
+            //  Interaction message screen layout
+            //
+
+
+            val messageInterLayout = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+//                gravity = Gravity.RIGHT or Gravity.BOTTOM
+                id = View.generateViewId()
+                dividerDrawable = ShapeDrawable().apply {
+                    setSize(0, dp(8f))
+                }
+                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+                setPadding(0,0,dp(10f),dp(10f))
+            }
+
+            messageInterLayout.layoutTransition = LayoutTransition().apply {
+                setDuration(600L)
+                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
+                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
+                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.LINEAR)
+            }
+
+
+            primaryLayout.addView(messageInterLayout)
+            messageInterLayoutId = messageInterLayout.id
 
 
 
@@ -116,13 +143,14 @@ class McClient : ClientModInitializer {
                     setSize(0, dp(8f))
                 }
                 showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
+                setPadding(0,0,dp(10f),dp(10f))
             }
 
             messageLayout.layoutTransition = LayoutTransition().apply {
-                setDuration(400L)
+                setDuration(500L)
                 enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
                 enableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.BOUNCE)
+                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.LINEAR)
             }
 
 
@@ -131,32 +159,6 @@ class McClient : ClientModInitializer {
 
 
             messageScreenLayoutId = messageLayout.id
-
-            //
-            //  Interaction message screen layout
-            //
-
-
-            val messageInterLayout = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-//                gravity = Gravity.RIGHT or Gravity.BOTTOM
-                id = View.generateViewId()
-                dividerDrawable = ShapeDrawable().apply {
-                    setSize(0, dp(8f))
-                }
-                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-            }
-
-            messageInterLayout.layoutTransition = LayoutTransition().apply {
-                setDuration(100L)
-                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
-                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.BOUNCE)
-            }
-
-
-            primaryLayout.addView(messageInterLayout)
-            messageInterLayoutId = messageInterLayout.id
 
 
             isInit = true
@@ -200,6 +202,25 @@ class McClient : ClientModInitializer {
 
             Core.executeOnUiThread {
                 primaryMessageLayoutId?.run {
+                    if (payload.is_has_response) {
+                        messageInterLayoutId?.run {
+                            UIManager.getInstance().decorView.findViewById<LinearLayout>(primaryMessageLayoutId!!)
+                                ?.findViewById<LinearLayout>(messageInterLayoutId!!)?.addView(
+                                MessageScreen(
+                                    payload.maxWidth,
+                                    payload.minHeight,
+                                    context,
+                                    payload.name,
+                                    payload.description,
+                                    payload.name_size,
+                                    payload.description_size,
+                                    payload.is_has_response
+                                )
+                            )
+                        }
+                        LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but interactive message screen layout does not initial!")
+                        return@executeOnUiThread
+                    }
                     messageScreenLayoutId?.run {
                         UIManager.getInstance().decorView.findViewById<LinearLayout>(primaryMessageLayoutId!!)?.findViewById<LinearLayout>(messageScreenLayoutId!!)?.addView(
                             MessageScreen(
@@ -213,13 +234,12 @@ class McClient : ClientModInitializer {
                                 payload.is_has_response
                             )
                         )
+                        LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but message screen layout does not initial!")
                         return@executeOnUiThread
                     }
                 }
-
-                LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but primary screen layout does not initial!")
-
             }
+            LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but primary screen layout does not initial!")
         }
 
 
