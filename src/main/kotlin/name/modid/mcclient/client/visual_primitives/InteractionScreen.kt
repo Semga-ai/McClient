@@ -25,6 +25,7 @@ class InteractionScreen(
                 color = ColorStateList.valueOf(Color.BLACK)
                 cornerRadius = dp(15f).toFloat()
             }
+            setPadding(0,LayoutParams.WRAP_CONTENT / 5,0,0)
             orientation = VERTICAL
             layoutParams = LayoutParams(
                 LayoutParams.WRAP_CONTENT,
@@ -45,7 +46,7 @@ class InteractionScreen(
         val foo = TextView(context)
 
         foo.apply {
-            text = name + "   |   " + KeyMappingHelper.getBoundKeyOf(key)
+            text = name + "   |   " + KeyMappingHelper.getBoundKeyOf(key).displayName.string
             textSize = sp(14f).toFloat()
             setTextColor(Color.WHITE)
             ellipsize = TextUtils.TruncateAt.END

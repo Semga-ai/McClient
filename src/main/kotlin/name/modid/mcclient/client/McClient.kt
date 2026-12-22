@@ -244,9 +244,10 @@ class McClient : ClientModInitializer {
             ).apply {
                 width = ViewGroup.LayoutParams.WRAP_CONTENT
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
-                gravity = Gravity.CENTER_VERTICAL or Gravity.CENTER_HORIZONTAL
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
                 flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                         WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
+                verticalMargin = 0.25f
             })
 
 
@@ -363,16 +364,20 @@ class McClient : ClientModInitializer {
             if (!isInit) {
                 init()
             }
+
+            if (currentInteraction?.serverId == payload.id && !payload.isRemove) {
+                return@registerGlobalReceiver
+            }
             Core.executeOnUiThread {
                 interactionScreenLayoutId?.run {
                     val foo = UIManager.getInstance().decorView.findViewById<LinearLayout>(interactionScreenLayoutId!!)
-                    foo.removeAllViews()
-
-                    Minecraft.getInstance().execute {
-                        currentInteraction = null
-                    }
-
                     if (!payload.isRemove) {
+                        foo.removeAllViews()
+
+                        Minecraft.getInstance().execute {
+                            currentInteraction = null
+                        }
+
                         val screen = InteractionScreen(
                             context,
                             payload.nameSpace,
@@ -387,6 +392,22 @@ class McClient : ClientModInitializer {
                         foo.addView(
                             screen
                         )
+                    } else {
+                        if (payload.id == 0) {
+                            foo.removeAllViews()
+
+                            Minecraft.getInstance().execute {
+                                currentInteraction = null
+                            }
+                        } else {
+                            if (currentInteraction?.serverId == payload.id) {
+                                foo.removeAllViews()
+
+                                Minecraft.getInstance().execute {
+                                    currentInteraction = null
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -397,7 +418,7 @@ class McClient : ClientModInitializer {
 
 
         ClientTickEvents.END_CLIENT_TICK.register {
-            while (this.acceptInteractiveMessage.consumeClick() && lastAcceptInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 2000 && interactiveMessageList.count() > 0) {
+            while (this.acceptInteractiveMessage.consumeClick() && lastAcceptInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 300 && interactiveMessageList.count() > 0) {
                 val last = interactiveMessageList.removeLast()
 
                 Core.executeOnUiThread {
@@ -413,7 +434,7 @@ class McClient : ClientModInitializer {
                 lastAcceptInteractiveMessageTime = TimeSource.Monotonic.markNow()
             }
 
-            while (this.rejectInteractiveMessage.consumeClick() && lastRejectInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 2000 && interactiveMessageList.count() > 0) {
+            while (this.rejectInteractiveMessage.consumeClick() && lastRejectInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 300 && interactiveMessageList.count() > 0) {
                 val last = interactiveMessageList.removeLast()
 
                 Core.executeOnUiThread {
@@ -430,7 +451,7 @@ class McClient : ClientModInitializer {
             }
 
 
-            while (this.CallInteraction.consumeClick() && lastCallInteractionTime.elapsedNow().inWholeMilliseconds > 2000 && currentInteraction != null) {
+            while (this.CallInteraction.consumeClick() && lastCallInteractionTime.elapsedNow().inWholeMilliseconds > 300 && currentInteraction != null) {
                 ClientPlayNetworking.send(ClientResponsePayload(currentInteraction!!.serverId, 2, 0, 0, 0))
                 lastCallInteractionTime = TimeSource.Monotonic.markNow()
                 this.CallInteraction

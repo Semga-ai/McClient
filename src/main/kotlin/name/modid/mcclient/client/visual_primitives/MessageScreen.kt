@@ -53,7 +53,7 @@ class MessageScreen(minWidth: Float,
             LayoutParams.WRAP_CONTENT,
             LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.START or Gravity.TOP
-            setMargins(dp(15f), dp(5f), dp(15f), dp(5f))
+            setMargins(dp(15f), dp(5f), dp(15f), dp(10f))
         }
 
         if (name.isNotEmpty()) {
@@ -124,14 +124,16 @@ class MessageScreen(minWidth: Float,
 
             this.addView(quux, LayoutParams((minWidth / 1.2f).toInt(), dp(5f)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
-                setMargins(dp(0f), dp(10f), dp(0f), dp(5f))
+                setMargins(dp(0f), dp(10f), dp(0f), dp(10f))
             })
         }
 
         postDelayed({
-            ClientPlayNetworking.send(ClientResponsePayload(this.serverId, 0, 0, 0, 0))
-            Minecraft.getInstance().execute {
-                interactiveMessageList.remove(this)
+            if (is_has_response) {
+                ClientPlayNetworking.send(ClientResponsePayload(this.serverId, 0, 1, 0, 0))
+                Minecraft.getInstance().execute {
+                    interactiveMessageList.remove(this)
+                }
             }
             removeAllViews()
             (parent as? ViewGroup)?.removeView(this)
