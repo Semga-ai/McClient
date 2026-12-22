@@ -13,6 +13,9 @@ import icyllis.modernui.view.ViewGroup
 import icyllis.modernui.widget.LinearLayout
 import icyllis.modernui.widget.TextView
 import icyllis.modernui.widget.ProgressBar
+import name.modid.mcclient.client.network.ClientResponsePayload
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+import net.minecraft.client.Minecraft
 
 class MessageScreen(minWidth: Float,
                     minHeight: Float,
@@ -21,7 +24,9 @@ class MessageScreen(minWidth: Float,
                     desc: String,
                     nameSize: Float,
                     descSize: Float,
-                    is_has_response: Boolean
+                    is_has_response: Boolean,
+                    val serverId: Int,
+                    interactiveMessageList: MutableList<MessageScreen>
 ) : LinearLayout(context) {
     init {
         this.apply {
@@ -118,55 +123,16 @@ class MessageScreen(minWidth: Float,
 
 
             this.addView(quux, LayoutParams((minWidth / 1.2f).toInt(), dp(5f)).apply {
-                gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP
+                gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
+                setMargins(dp(0f), dp(10f), dp(0f), dp(5f))
             })
-
-
-
-//            val quuz = LinearLayout(context)
-//            quuz.apply {
-//                orientation = LinearLayout.HORIZONTAL
-//                gravity = Gravity.CENTER_HORIZONTAL or Gravity.TOP
-//                setPadding(0, dp(5f), 0, dp(5f))
-//            }
-//            this.addView(quuz, LayoutParams(minWidth.toInt(), LayoutParams.WRAP_CONTENT).apply {
-//                gravity = Gravity.START or Gravity.TOP
-//            })
-
-
-//            val foo = TextView(context).apply {
-//                background = ShapeDrawable().apply {
-//                    alpha = 0.8f
-//                    color = ColorStateList.valueOf(Color.GREEN)
-//                    cornerRadius = dp(30f).toFloat()
-//                }
-//                maxWidth = dp(minWidth / 2)
-//                textSize = sp(10f).toFloat()
-//                text = ""
-//                setPadding(0, dp(5f), 0, dp(5f))
-//            }
-//            quuz.addView(foo, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-//                gravity = Gravity.CENTER_HORIZONTAL
-//            })
-//
-//
-//            val bar = TextView(context).apply {
-//                background = ShapeDrawable().apply {
-//                    alpha = 0.8f
-//                    color = ColorStateList.valueOf(Color.RED)
-//                    cornerRadius = dp(50f).toFloat()
-//                }
-//                maxWidth = dp(minWidth / 2)
-//                textSize = sp(10f).toFloat()
-//                text = ""
-//                setPadding(0, dp(5f), 0, dp(5f))
-//            }
-//            quuz.addView(bar, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-//                gravity = Gravity.CENTER_HORIZONTAL
-//            })
         }
 
         postDelayed({
+            ClientPlayNetworking.send(ClientResponsePayload(this.serverId, 0, 0, 0, 0))
+            Minecraft.getInstance().execute {
+                interactiveMessageList.remove(this)
+            }
             removeAllViews()
             (parent as? ViewGroup)?.removeView(this)
         }, 10000)

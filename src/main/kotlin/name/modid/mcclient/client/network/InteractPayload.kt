@@ -8,7 +8,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload
 import net.minecraft.resources.Identifier
 
 data class InteractPayload(
-    val nameSpace: String
+    val nameSpace: String,
+    val id: Int,
+    val isRemove: Boolean
 ): CustomPacketPayload {
     companion object {
         @JvmField
@@ -16,6 +18,8 @@ data class InteractPayload(
         @JvmField
         val CODEC: StreamCodec<RegistryFriendlyByteBuf, InteractPayload> = composite(
             ByteBufCodecs.STRING_UTF8, InteractPayload::nameSpace,
+            ByteBufCodecs.INT, InteractPayload::id,
+            ByteBufCodecs.BOOL, InteractPayload::isRemove,
             ::InteractPayload
         )
     }
