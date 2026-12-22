@@ -368,6 +368,7 @@ class McClient : ClientModInitializer {
             if (currentInteraction?.serverId == payload.id && !payload.isRemove) {
                 return@registerGlobalReceiver
             }
+
             Core.executeOnUiThread {
                 interactionScreenLayoutId?.run {
                     val foo = UIManager.getInstance().decorView.findViewById<LinearLayout>(interactionScreenLayoutId!!)
@@ -382,7 +383,7 @@ class McClient : ClientModInitializer {
                             context,
                             payload.nameSpace,
                             payload.id,
-                            this@McClient.CallInteraction
+                            KeyMappingHelper.getBoundKeyOf(this@McClient.CallInteraction).displayName.string
                         )
 
                         Minecraft.getInstance().execute {

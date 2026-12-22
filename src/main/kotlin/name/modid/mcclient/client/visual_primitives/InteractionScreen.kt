@@ -8,19 +8,17 @@ import icyllis.modernui.util.ColorStateList
 import icyllis.modernui.view.Gravity
 import icyllis.modernui.widget.LinearLayout
 import icyllis.modernui.widget.TextView
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper
-import net.minecraft.client.KeyMapping
 
 class InteractionScreen(
                         context: Context,
                         name: String,
                         val serverId: Int,
-                        key: KeyMapping
+                        key: String
 ) : LinearLayout(context) {
     init {
         this.apply {
             background = ShapeDrawable().apply {
-                alpha = 0.63f
+                alpha = 0.4f
                 shape = ShapeDrawable.RECTANGLE
                 color = ColorStateList.valueOf(Color.BLACK)
                 cornerRadius = dp(15f).toFloat()
@@ -46,7 +44,7 @@ class InteractionScreen(
         val foo = TextView(context)
 
         foo.apply {
-            text = name + "   |   " + KeyMappingHelper.getBoundKeyOf(key).displayName.string
+            text = "$name   |   $key"
             textSize = sp(14f).toFloat()
             setTextColor(Color.WHITE)
             ellipsize = TextUtils.TruncateAt.END
