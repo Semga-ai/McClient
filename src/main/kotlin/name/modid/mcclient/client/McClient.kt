@@ -279,7 +279,21 @@ class McClient : ClientModInitializer {
         //  Client hello packet sent
         //
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
+            init()
             ClientPlayNetworking.send(ClientHelloPayload(version))
+        }
+
+        ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
+            Core.executeOnUiThread {
+                interactionScreenLayoutId?.run {
+                    val foo = UIManager.getInstance().decorView.findViewById<LinearLayout>(interactionScreenLayoutId!!)
+                    foo.removeAllViews()
+
+                    Minecraft.getInstance().execute {
+                        currentInteraction = null
+                    }
+                }
+            }
         }
 
 
