@@ -33,6 +33,9 @@ import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
 import kotlin.time.TimeSource
 
+//
+//  См структуру в директории network
+//
 
 //
 //  Namespace: reliquary
@@ -52,15 +55,14 @@ import kotlin.time.TimeSource
 //  Dialog payload
 //      Path: dialog_payload
 //
+//  Насчёт виджета под диалоги пока хз, мейби так и останется пустышкой
+//
+//
 //  Client response
 //      Path: client_response
 
 class McClient : ClientModInitializer {
 
-    //
-    //  Local version of the mod.
-    //  You can change it for version control system on the server side backend
-    //
     private var version = 109
 
 
@@ -133,6 +135,7 @@ class McClient : ClientModInitializer {
 
         //
         //  Client hello packet sent
+        //  Не надо тревогу бить, тут просто версия вашего клиента отправляется.
         //
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
             StartUIObject.friendlyInit()
@@ -155,7 +158,7 @@ class McClient : ClientModInitializer {
 
 
         //
-        //  Show message payload init
+        //  Show message payload execute
         //
         ClientPlayNetworking.registerGlobalReceiver(ShowMessagePayload.TYPE) { payload, _ ->
             val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
@@ -176,7 +179,7 @@ class McClient : ClientModInitializer {
 
 
         //
-        //  Interaction payload init
+        //  Interaction payload execute
         //
         ClientPlayNetworking.registerGlobalReceiver(InteractPayload.TYPE) { payload, _ ->
             val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
@@ -202,7 +205,7 @@ class McClient : ClientModInitializer {
 
 
         //
-        //  Desc payload logic
+        //  Desc payload execute
         //
         ClientPlayNetworking.registerGlobalReceiver(DescPayload.TYPE) { payload, _ ->
             val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
@@ -224,8 +227,14 @@ class McClient : ClientModInitializer {
 
 
 
+        //
+        //  Если бы была готовая событийка под кейбинды - было бы лучше. А так пока будет как есть
+        //
         ClientTickEvents.END_CLIENT_TICK.register {
-            while (this.acceptInteractiveMessage.consumeClick() && lastAcceptInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 300 && interactiveMessageList.count() > 0) {
+            //
+            //  Без понятия имеет ли список View у LinearLayout итераторы и гарантирует ли он порядок так что использую обычную коллекцию с ручным контролем
+            //
+            while (this.acceptInteractiveMessage.consumeClick() && lastAcceptInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 300 && interactiveMessageList.isNotEmpty()) {
                 val last = interactiveMessageList.removeLast()
 
                 Core.executeOnUiThread {
@@ -241,7 +250,7 @@ class McClient : ClientModInitializer {
                 lastAcceptInteractiveMessageTime = TimeSource.Monotonic.markNow()
             }
 
-            while (this.rejectInteractiveMessage.consumeClick() && lastRejectInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 300 && interactiveMessageList.count() > 0) {
+            while (this.rejectInteractiveMessage.consumeClick() && lastRejectInteractiveMessageTime.elapsedNow().inWholeMilliseconds > 300 && interactiveMessageList.isNotEmpty()) {
                 val last = interactiveMessageList.removeLast()
 
                 Core.executeOnUiThread {
