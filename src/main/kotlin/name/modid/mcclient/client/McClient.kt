@@ -178,6 +178,7 @@ class McClient : ClientModInitializer {
         }
 
 
+
         //
         //  Strip payload execute
         //
@@ -190,8 +191,6 @@ class McClient : ClientModInitializer {
                 StripObject.onReceivedStrip(payload, this, context)
             }
         }
-
-
 
 
 

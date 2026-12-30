@@ -52,6 +52,7 @@ repositories {
     maven("https://cursemaven.com") {
         content { includeGroup("curse.maven") }
     }
+    maven("https://maven.izzel.io/releases/")
 }
 
 configurations.all {
@@ -71,6 +72,7 @@ dependencies {
     implementation("net.fabricmc:fabric-language-kotlin:${project.property("kotlin_loader_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_version")}")
     implementation("curse.maven:modernui-unofficial-port-1698418:9826382")
+    implementation("icyllis.modernui:ModernUI-Markflow:3.13.0")
     implementation("maven.modrinth:ohNO6lps:JpKvrr9J")
 }
 
