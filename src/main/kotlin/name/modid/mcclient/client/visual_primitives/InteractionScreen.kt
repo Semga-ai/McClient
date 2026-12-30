@@ -12,7 +12,6 @@ import icyllis.modernui.widget.TextView
 class InteractionScreen(
                         context: Context,
                         name: String,
-                        val serverId: Int,
                         key: String
 ) : LinearLayout(context) {
     init {
@@ -23,7 +22,6 @@ class InteractionScreen(
                 color = ColorStateList.valueOf(Color.BLACK)
                 cornerRadius = dp(15f).toFloat()
             }
-            setPadding(0,LayoutParams.WRAP_CONTENT / 5,0,0)
             orientation = VERTICAL
             layoutParams = LayoutParams(
                 LayoutParams.WRAP_CONTENT,

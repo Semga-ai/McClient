@@ -2,20 +2,22 @@ package name.modid.mcclient.client
 
 import com.mojang.blaze3d.platform.InputConstants
 import icyllis.modernui.ModernUI
-import icyllis.modernui.animation.LayoutTransition
-import icyllis.modernui.animation.TimeInterpolator
 import icyllis.modernui.core.Core
-import icyllis.modernui.graphics.drawable.ShapeDrawable
 import icyllis.modernui.mc.UIManager
-import icyllis.modernui.view.Gravity
-import icyllis.modernui.view.View
-import icyllis.modernui.view.ViewGroup
-import icyllis.modernui.view.WindowManager
 import icyllis.modernui.widget.LinearLayout
 import name.modid.mcclient.client.network.ClientHelloPayload
 import name.modid.mcclient.client.network.ClientResponsePayload
+import name.modid.mcclient.client.network.DescPayload
 import name.modid.mcclient.client.network.InteractPayload
 import name.modid.mcclient.client.network.ShowMessagePayload
+import name.modid.mcclient.client.static_impl.DescObject
+import name.modid.mcclient.client.static_impl.DialogObject
+import name.modid.mcclient.client.static_impl.InteractionObject
+import name.modid.mcclient.client.static_impl.MessageObject
+import name.modid.mcclient.client.static_impl.StartUIObject
+import name.modid.mcclient.client.static_impl.StartUIObject.messageInterLayoutId
+import name.modid.mcclient.client.static_impl.StartUIObject.primaryMessageLayoutId
+import name.modid.mcclient.client.visual_primitives.DescriptionScreen
 import name.modid.mcclient.client.visual_primitives.InteractionScreen
 import name.modid.mcclient.client.visual_primitives.MessageScreen
 import net.fabricmc.api.ClientModInitializer
@@ -29,8 +31,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
-import org.apache.logging.log4j.Level
-import org.apache.logging.log4j.LogManager
 import kotlin.time.TimeSource
 
 
@@ -39,6 +39,9 @@ import kotlin.time.TimeSource
 //
 //  Interact payload
 //      Path: interact_payload
+//
+//  Desc payload
+//      Path: desc_payload
 //
 //  Message payload
 //      Path: message_payload
@@ -53,17 +56,6 @@ import kotlin.time.TimeSource
 //      Path: client_response
 
 class McClient : ClientModInitializer {
-    private var isInit = false
-
-
-
-    private var messageScreenLayoutId: Int? = null
-    private var messageInterLayoutId: Int? = null
-    private var primaryMessageLayoutId: Int? = null
-
-    private var interactionScreenLayoutId: Int? = null
-    private var dialogsScreenLayoutId: Int? = null
-
 
     //
     //  Local version of the mod.
@@ -100,7 +92,7 @@ class McClient : ClientModInitializer {
 
     private var lastRejectInteractiveMessageTime: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow()
 
-    private var CallInteraction = KeyMappingHelper.registerKeyMapping(
+    var CallInteraction = KeyMappingHelper.registerKeyMapping(
         KeyMapping(
             "key.call_interaction",
             InputConstants.Type.KEYBOARD,
@@ -120,146 +112,9 @@ class McClient : ClientModInitializer {
 
 
 
-    private var interactiveMessageList: MutableList<MessageScreen> = mutableListOf()
-    private var currentInteraction: InteractionScreen? = null
-
-    private fun init() {
-        val context = ModernUI.getInstance() ?: return
-
-        Core.executeOnUiThread {
-
-            //
-            //  Primary layout for all MessageScreen primitives
-            //
-            var params = WindowManager.LayoutParams(
-            ).apply {
-                width = ViewGroup.LayoutParams.WRAP_CONTENT
-                height = ViewGroup.LayoutParams.WRAP_CONTENT
-                gravity = Gravity.CENTER_VERTICAL or Gravity.CENTER_HORIZONTAL or Gravity.RIGHT or Gravity.BOTTOM
-                flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-            }
-
-            val primaryLayout = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.RIGHT or Gravity.BOTTOM
-                id = View.generateViewId()
-                dividerDrawable = ShapeDrawable().apply {
-                    setSize(0, dp(8f))
-                }
-                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-            }
-
-            primaryLayout.layoutTransition = LayoutTransition().apply {
-                setDuration(600L)
-                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
-                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.LINEAR)
-            }
-
-
-            UIManager.getInstance().decorView.addView(primaryLayout, params)
-
-            primaryMessageLayoutId = primaryLayout.id
-
-
-            //
-            //  Interaction message screen layout
-            //
-            val messageInterLayout = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-//                gravity = Gravity.RIGHT or Gravity.BOTTOM
-                id = View.generateViewId()
-                dividerDrawable = ShapeDrawable().apply {
-                    setSize(0, dp(8f))
-                }
-                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-                setPadding(0,0,dp(10f),dp(10f))
-            }
-
-            messageInterLayout.layoutTransition = LayoutTransition().apply {
-                setDuration(600L)
-                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
-                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.LINEAR)
-            }
-
-
-            primaryLayout.addView(messageInterLayout)
-            messageInterLayoutId = messageInterLayout.id
-
-
-
-            //
-            //  Message screen layout
-            //
-
-            val messageLayout = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-//                gravity = Gravity.RIGHT or Gravity.BOTTOM
-                id = View.generateViewId()
-                dividerDrawable = ShapeDrawable().apply {
-                    setSize(0, dp(8f))
-                }
-                showDividers = LinearLayout.SHOW_DIVIDER_MIDDLE
-                setPadding(0,0,dp(10f),dp(10f))
-            }
-
-            messageLayout.layoutTransition = LayoutTransition().apply {
-                setDuration(600L)
-                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
-                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.LINEAR)
-            }
-
-
-            primaryLayout.addView(messageLayout)
-
-
-
-            messageScreenLayoutId = messageLayout.id
-
-
-
-
-            //
-            //  Interaction screen layout
-            //
-
-            val interactionLayout = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                id = View.generateViewId()
-                setPadding(0,ViewGroup.LayoutParams.WRAP_CONTENT / 5,0,0)
-            }
-
-            interactionLayout.layoutTransition = LayoutTransition().apply {
-                setDuration(600L)
-                enableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
-                enableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, TimeInterpolator.LINEAR)
-            }
-
-
-            UIManager.getInstance().decorView.addView(interactionLayout, WindowManager.LayoutParams(
-            ).apply {
-                width = ViewGroup.LayoutParams.WRAP_CONTENT
-                height = ViewGroup.LayoutParams.WRAP_CONTENT
-                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
-                verticalMargin = 0.25f
-            })
-
-
-
-            interactionScreenLayoutId = interactionLayout.id
-
-
-
-            isInit = true
-
-        }
-    }
+    var interactiveMessageList: MutableList<MessageScreen> = mutableListOf()
+    var currentInteraction: Int? = null
+    var currentDesc: Int? = null
 
 
 
@@ -270,6 +125,7 @@ class McClient : ClientModInitializer {
     override fun onInitializeClient() {
         PayloadTypeRegistry.clientboundPlay().register(ShowMessagePayload.TYPE, ShowMessagePayload.CODEC)
         PayloadTypeRegistry.clientboundPlay().register(InteractPayload.TYPE, InteractPayload.CODEC)
+        PayloadTypeRegistry.clientboundPlay().register(DescPayload.TYPE, DescPayload.CODEC)
 
         PayloadTypeRegistry.serverboundPlay().register(ClientHelloPayload.TYPE, ClientHelloPayload.CODEC)
         PayloadTypeRegistry.serverboundPlay().register(ClientResponsePayload.TYPE, ClientResponsePayload.CODEC)
@@ -279,154 +135,90 @@ class McClient : ClientModInitializer {
         //  Client hello packet sent
         //
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
-            init()
+            StartUIObject.friendlyInit()
             ClientPlayNetworking.send(ClientHelloPayload(version))
         }
 
         ClientPlayConnectionEvents.DISCONNECT.register { _, _ ->
             Core.executeOnUiThread {
-                interactionScreenLayoutId?.run {
-                    val foo = UIManager.getInstance().decorView.findViewById<LinearLayout>(interactionScreenLayoutId!!)
-                    foo.removeAllViews()
+                InteractionObject.onDisconnect(this)
 
-                    Minecraft.getInstance().execute {
-                        currentInteraction = null
-                    }
-                }
+                DescObject.onDisconnect(this)
             }
         }
 
 
 
 
+
+
+
+
         //
-        //  Show message payload logic
+        //  Show message payload init
         //
         ClientPlayNetworking.registerGlobalReceiver(ShowMessagePayload.TYPE) { payload, _ ->
             val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
 
-            if (!isInit) {
-                init()
-            }
+            StartUIObject.friendlyInit()
 
             Core.executeOnUiThread {
-                primaryMessageLayoutId?.run {
-                    if (payload.is_has_response) {
-                        messageInterLayoutId?.run {
-                            val message = MessageScreen(
-                                payload.maxWidth,
-                                payload.minHeight,
-                                context,
-                                payload.name,
-                                payload.description,
-                                payload.name_size,
-                                payload.description_size,
-                                payload.is_has_response,
-                                payload.id,
-                                interactiveMessageList
-                            )
-
-                            UIManager.getInstance().decorView.findViewById<LinearLayout>(primaryMessageLayoutId!!)
-                                ?.findViewById<LinearLayout>(messageInterLayoutId!!)?.addView(
-                                    message
-                            )
-
-
-
-                            Minecraft.getInstance().execute {
-                                interactiveMessageList.add(message)
-                            }
-                            return@executeOnUiThread
-                        }
-                        LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but interactive message screen layout does not initial!")
-                        return@executeOnUiThread
-                    }
-                    messageScreenLayoutId?.run {
-                        val screen = MessageScreen(
-                            payload.maxWidth,
-                            payload.minHeight,
-                            context,
-                            payload.name,
-                            payload.description,
-                            payload.name_size,
-                            payload.description_size,
-                            payload.is_has_response,
-                            payload.id,
-                            interactiveMessageList
-                        )
-
-                        UIManager.getInstance().decorView.findViewById<LinearLayout>(primaryMessageLayoutId!!)?.findViewById<LinearLayout>(messageScreenLayoutId!!)?.addView(
-                            screen
-                        )
-
-                        return@executeOnUiThread
-                    }
-                    LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but message screen layout does not initial!")
-                    return@executeOnUiThread
-                }
-                LogManager.getLogger("McClient").log(Level.ERROR, "Message payload has been received, but primary screen layout does not initial!")
+                MessageObject.onReceivedMessage(payload, this, context)
             }
         }
 
 
+
+
+
+
+
+
+
         //
-        //  Interaction payload logic
+        //  Interaction payload init
         //
         ClientPlayNetworking.registerGlobalReceiver(InteractPayload.TYPE) { payload, _ ->
             val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
 
-            if (!isInit) {
-                init()
-            }
+            StartUIObject.friendlyInit()
 
-            if (currentInteraction?.serverId == payload.id && !payload.isRemove) {
+            if (currentInteraction == payload.id && !payload.isRemove) {
                 return@registerGlobalReceiver
             }
 
             Core.executeOnUiThread {
-                interactionScreenLayoutId?.run {
-                    val foo = UIManager.getInstance().decorView.findViewById<LinearLayout>(interactionScreenLayoutId!!)
-                    if (!payload.isRemove) {
-                        foo.removeAllViews()
-
-                        Minecraft.getInstance().execute {
-                            currentInteraction = null
-                        }
-
-                        val screen = InteractionScreen(
-                            context,
-                            payload.nameSpace,
-                            payload.id,
-                            KeyMappingHelper.getBoundKeyOf(this@McClient.CallInteraction).displayName.string
-                        )
-
-                        Minecraft.getInstance().execute {
-                            currentInteraction = screen
-                        }
-
-                        foo.addView(
-                            screen
-                        )
-                    } else {
-                        if (payload.id == 0) {
-                            foo.removeAllViews()
-
-                            Minecraft.getInstance().execute {
-                                currentInteraction = null
-                            }
-                        } else {
-                            if (currentInteraction?.serverId == payload.id) {
-                                foo.removeAllViews()
-
-                                Minecraft.getInstance().execute {
-                                    currentInteraction = null
-                                }
-                            }
-                        }
-                    }
-                }
+                InteractionObject.onInteractionReceived(payload, this, context)
             }
         }
+
+
+
+
+
+
+
+
+
+
+        //
+        //  Desc payload logic
+        //
+        ClientPlayNetworking.registerGlobalReceiver(DescPayload.TYPE) { payload, _ ->
+            val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
+
+            StartUIObject.friendlyInit()
+
+            if (currentDesc == payload.id && !payload.isRemove) {
+                return@registerGlobalReceiver
+            }
+
+            Core.executeOnUiThread {
+                DescObject.onReceivedDesc(payload, this, context)
+            }
+        }
+
+
 
 
 
@@ -467,7 +259,7 @@ class McClient : ClientModInitializer {
 
 
             while (this.CallInteraction.consumeClick() && lastCallInteractionTime.elapsedNow().inWholeMilliseconds > 300 && currentInteraction != null) {
-                ClientPlayNetworking.send(ClientResponsePayload(currentInteraction!!.serverId, 2, 0, 0, 0))
+                ClientPlayNetworking.send(ClientResponsePayload(currentInteraction!!, 2, 0, 0, 0))
                 lastCallInteractionTime = TimeSource.Monotonic.markNow()
                 this.CallInteraction
             }
