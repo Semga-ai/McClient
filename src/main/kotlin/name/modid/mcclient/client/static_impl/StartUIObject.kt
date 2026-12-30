@@ -1,16 +1,7 @@
 package name.modid.mcclient.client.static_impl
 
 import icyllis.modernui.ModernUI
-import icyllis.modernui.animation.LayoutTransition
-import icyllis.modernui.animation.TimeInterpolator
 import icyllis.modernui.core.Core
-import icyllis.modernui.mc.UIManager
-import icyllis.modernui.view.Gravity
-import icyllis.modernui.view.View
-import icyllis.modernui.view.ViewGroup
-import icyllis.modernui.view.WindowManager
-import icyllis.modernui.widget.LinearLayout
-import javax.print.attribute.standard.DialogOwner
 
 
 //
@@ -28,7 +19,7 @@ object StartUIObject {
 
     var interactionScreenLayoutId: Int? = null
 
-    var dialogsScreenLayoutId: Int? = null
+    var stripScreenLayoutId: Int? = null
     var descriptionScreenLayoutId: Int? = null
 
     fun friendlyInit() {
@@ -42,9 +33,9 @@ object StartUIObject {
 
     //
     //  LinearLayout и подобнык лаяуты являются готовыми контейнерами под View-ы. Если знакомы с андроид разработкой - это оно и есть,
-    //  или же можно сравнить с обычным контейнером из html разметки
+    //  или же можно сравнить с обычным контейнером из html
     //
-    //  Конкретно тут происходит инициация всех контейнеров с кешированием их айди внутри реализации  что-бы иметь возможность добавлять и удалять оттуда вьювы
+    //  Конкретно тут происходит инициация всех контейнеров с кешированием их айди внутри реализации что-бы иметь возможность добавлять и удалять оттуда вьювы
     //
     private fun init() {
         val context = ModernUI.getInstance() ?: return
@@ -54,9 +45,9 @@ object StartUIObject {
 
             InteractionObject.init(context)
 
-            DialogObject.init(context)
-
             DescObject.init(context)
+
+            StripObject.init(context)
 
             isInit = true
 

@@ -5,20 +5,21 @@ import icyllis.modernui.ModernUI
 import icyllis.modernui.core.Core
 import icyllis.modernui.mc.UIManager
 import icyllis.modernui.widget.LinearLayout
+import icyllis.modernui.widget.ProgressBar
 import name.modid.mcclient.client.network.ClientHelloPayload
 import name.modid.mcclient.client.network.ClientResponsePayload
 import name.modid.mcclient.client.network.DescPayload
 import name.modid.mcclient.client.network.InteractPayload
+import name.modid.mcclient.client.network.SetStripPayload
 import name.modid.mcclient.client.network.ShowMessagePayload
+import name.modid.mcclient.client.network.StripPayload
 import name.modid.mcclient.client.static_impl.DescObject
-import name.modid.mcclient.client.static_impl.DialogObject
 import name.modid.mcclient.client.static_impl.InteractionObject
 import name.modid.mcclient.client.static_impl.MessageObject
 import name.modid.mcclient.client.static_impl.StartUIObject
 import name.modid.mcclient.client.static_impl.StartUIObject.messageInterLayoutId
 import name.modid.mcclient.client.static_impl.StartUIObject.primaryMessageLayoutId
-import name.modid.mcclient.client.visual_primitives.DescriptionScreen
-import name.modid.mcclient.client.visual_primitives.InteractionScreen
+import name.modid.mcclient.client.static_impl.StripObject
 import name.modid.mcclient.client.visual_primitives.MessageScreen
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
@@ -29,7 +30,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.minecraft.client.KeyMapping
-import net.minecraft.client.Minecraft
 import net.minecraft.resources.Identifier
 import kotlin.time.TimeSource
 
@@ -52,15 +52,16 @@ import kotlin.time.TimeSource
 //  Client hello payload
 //      Path: client_hello_payload
 //
-//  Dialog payload
-//      Path: dialog_payload
-//
-//  Насчёт виджета под диалоги пока хз, мейби так и останется пустышкой
-//
-//
 //  Client response
 //      Path: client_response
-
+//
+//  Strip payload
+//      Path: strip_payload
+//
+//  Set strip payload
+//      Path: strip_set_payload
+//
+//
 class McClient : ClientModInitializer {
 
     private var version = 109
@@ -120,6 +121,10 @@ class McClient : ClientModInitializer {
 
 
 
+    var stripList: HashMap<Int, ProgressBar> = hashMapOf()
+
+
+
 
 
 
@@ -128,6 +133,8 @@ class McClient : ClientModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(ShowMessagePayload.TYPE, ShowMessagePayload.CODEC)
         PayloadTypeRegistry.clientboundPlay().register(InteractPayload.TYPE, InteractPayload.CODEC)
         PayloadTypeRegistry.clientboundPlay().register(DescPayload.TYPE, DescPayload.CODEC)
+        PayloadTypeRegistry.clientboundPlay().register(StripPayload.TYPE, StripPayload.CODEC)
+        PayloadTypeRegistry.clientboundPlay().register(SetStripPayload.TYPE, SetStripPayload.CODEC)
 
         PayloadTypeRegistry.serverboundPlay().register(ClientHelloPayload.TYPE, ClientHelloPayload.CODEC)
         PayloadTypeRegistry.serverboundPlay().register(ClientResponsePayload.TYPE, ClientResponsePayload.CODEC)
@@ -135,7 +142,7 @@ class McClient : ClientModInitializer {
 
         //
         //  Client hello packet sent
-        //  Не надо тревогу бить, тут просто версия вашего клиента отправляется.
+        //  Не надо тревогу бить, тут просто версия вашего мода отправляется.
         //
         ClientPlayConnectionEvents.JOIN.register { _, _, _ ->
             StartUIObject.friendlyInit()
@@ -171,7 +178,35 @@ class McClient : ClientModInitializer {
         }
 
 
+        //
+        //  Strip payload execute
+        //
+        ClientPlayNetworking.registerGlobalReceiver(StripPayload.TYPE) { payload, _ ->
+            val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
 
+            StartUIObject.friendlyInit()
+
+            Core.executeOnUiThread {
+                StripObject.onReceivedStrip(payload, this, context)
+            }
+        }
+
+
+
+
+
+        //
+        //  Set strip payload execute
+        //
+        ClientPlayNetworking.registerGlobalReceiver(SetStripPayload.TYPE) { payload, _ ->
+            val context = ModernUI.getInstance() ?: return@registerGlobalReceiver
+
+            StartUIObject.friendlyInit()
+
+            Core.executeOnUiThread {
+                StripObject.onSetStrip(payload, this, context)
+            }
+        }
 
 
 

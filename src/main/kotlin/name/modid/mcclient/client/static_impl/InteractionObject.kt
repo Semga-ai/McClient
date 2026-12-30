@@ -25,7 +25,6 @@ object InteractionObject {
         val interactionLayout = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             id = View.generateViewId()
-            setPadding(0,ViewGroup.LayoutParams.WRAP_CONTENT / 5,0,0)
         }
 
         interactionLayout.layoutTransition = LayoutTransition().apply {
